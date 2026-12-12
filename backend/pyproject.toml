@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leaseflow-lite"
+version = "0.1.0"
+description = "LeaseFlow Lite - minimal leasing web app used as a Playwright automation target"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy>=2.0.36",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.18",
+    "itsdangerous>=2.2",
+    "pydantic-settings>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/**/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    # Starlette asks for httpx2 in its TestClient; httpx still works fine for our tests.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+# ruff settings live in the repo-root ruff.toml (shared with e2e/)

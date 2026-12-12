@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Contracts{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">Contracts</h1>
+
+<form method="get" action="/contracts" class="toolbar" data-testid="contract-filter-form">
+  <label for="status">Status</label>
+  <select id="status" name="status" data-testid="status-filter" data-autosubmit>
+    <option value="">All</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+</form>
+
+{% if contracts %}
+<table class="table full" data-testid="contracts-table">
+  <thead>
+    <tr><th>Number</th><th>Customer</th><th>Vehicle</th><th>Start</th><th>End</th><th class="num">Monthly</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {% for c in contracts %}
+    <tr data-testid="contract-row" data-id="{{ c.id }}">
+      <td><a href="/contracts/{{ c.id }}" data-testid="contract-number">{{ c.number }}</a></td>
+      <td data-testid="contract-customer">{{ c.customer.name }}</td>
+      <td data-testid="contract-vehicle">{{ c.vehicle.label }}</td>
+      <td data-testid="contract-start">{{ c.start_date.isoformat() }}</td>
+      <td data-testid="contract-end">{{ c.end_date.isoformat() }}</td>
+      <td class="num" data-testid="contract-monthly">{{ c.monthly_rental | money }}</td>
+      <td>{{ status_badge(c.status) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty" data-testid="contracts-empty">No contracts found.</p>
+{% endif %}
+{% endblock %}

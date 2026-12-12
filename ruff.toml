@@ -1,0 +1,8 @@
+# Shared ruff settings for backend/ and e2e/
+line-length = 100
+target-version = "py312"
+src = ["backend", "e2e"]   # so `app` and e2e packages are sorted as first-party imports
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+ignore = ["N818"]  # short domain exception names (NotFound, Conflict) read better

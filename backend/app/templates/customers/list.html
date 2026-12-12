@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 data-testid="page-title">Customers</h1>
+  {% if is_admin %}
+  <a class="btn btn-primary" href="/customers/new" data-testid="new-customer-button">New customer</a>
+  {% endif %}
+</div>
+
+<form method="get" action="/customers" class="toolbar" role="search" data-testid="customer-search-form">
+  <label for="q" class="sr-only">Search customers</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search name, email or city" data-testid="search-input">
+  <button type="submit" class="btn" data-testid="search-button">Search</button>
+  {% if q %}<a href="/customers" class="btn btn-link" data-testid="clear-search-link">Clear</a>{% endif %}
+</form>
+
+{% if result.items %}
+<table class="table full" data-testid="customers-table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th>{% if is_admin %}<th class="actions">Actions</th>{% endif %}</tr>
+  </thead>
+  <tbody>
+    {% for c in result.items %}
+    <tr data-testid="customer-row" data-id="{{ c.id }}">
+      <td data-testid="customer-name">{{ c.name }}</td>
+      <td data-testid="customer-email">{{ c.email }}</td>
+      <td data-testid="customer-phone">{{ c.phone }}</td>
+      <td data-testid="customer-city">{{ c.city }}</td>
+      {% if is_admin %}
+      <td class="actions">
+        <a href="/quotes/new?customer_id={{ c.id }}" class="btn btn-small" data-testid="quote-customer-button">Quote</a>
+        <a href="/customers/{{ c.id }}/edit" class="btn btn-small" data-testid="edit-customer-button">Edit</a>
+        <form method="post" action="/customers/{{ c.id }}/delete" class="inline"
+              data-confirm="Delete customer {{ c.name }}?">
+          <button type="submit" class="btn btn-small btn-danger" data-testid="delete-customer-button">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<nav class="pagination" aria-label="Pagination" data-testid="pagination">
+  {% set base = "/customers?q=" ~ (q | urlencode) ~ "&page=" %}
+  {% if result.page > 1 %}
+  <a href="{{ base }}{{ result.page - 1 }}" class="btn btn-small" data-testid="pagination-prev">Previous</a>
+  {% endif %}
+  <span data-testid="pagination-info">Page {{ result.page }} of {{ result.pages }} · {{ result.total }} customers</span>
+  {% if result.page < result.pages %}
+  <a href="{{ base }}{{ result.page + 1 }}" class="btn btn-small" data-testid="pagination-next">Next</a>
+  {% endif %}
+</nav>
+{% else %}
+<p class="empty" data-testid="customers-empty">{% if q %}No customers match “{{ q }}”.{% else %}No customers yet.{% endif %}</p>
+{% endif %}
+{% endblock %}

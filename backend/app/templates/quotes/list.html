@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Quotes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 data-testid="page-title">Quotes</h1>
+  {% if is_admin %}
+  <a class="btn btn-primary" href="/quotes/new" data-testid="new-quote-button">New quote</a>
+  {% endif %}
+</div>
+
+<form method="get" action="/quotes" class="toolbar" data-testid="quote-filter-form">
+  <label for="status">Status</label>
+  <select id="status" name="status" data-testid="status-filter" data-autosubmit>
+    <option value="">All</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+</form>
+
+{% if quotes %}
+<table class="table full" data-testid="quotes-table">
+  <thead>
+    <tr><th>Number</th><th>Customer</th><th>Vehicle</th><th class="num">Term</th><th class="num">Km/year</th><th class="num">Monthly</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {% for q in quotes %}
+    <tr data-testid="quote-row" data-id="{{ q.id }}">
+      <td><a href="/quotes/{{ q.id }}" data-testid="quote-number">{{ q.number }}</a></td>
+      <td data-testid="quote-customer">{{ q.customer.name }}</td>
+      <td data-testid="quote-vehicle">{{ q.vehicle.label }}</td>
+      <td class="num" data-testid="quote-term">{{ q.term_months }} m</td>
+      <td class="num" data-testid="quote-km">{{ q.km_per_year | km }}</td>
+      <td class="num" data-testid="quote-monthly">{{ q.monthly_rental | money }}</td>
+      <td>{{ status_badge(q.status) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty" data-testid="quotes-empty">No quotes found.</p>
+{% endif %}
+{% endblock %}

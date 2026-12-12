@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% set heading = "Edit customer" if customer else "New customer" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">{{ heading }}</h1>
+{% if errors %}
+<div class="flash flash-error" role="alert" data-testid="form-error-summary">Please correct the errors below.</div>
+{% endif %}
+<form method="post" class="card form" data-testid="customer-form" novalidate>
+  {{ field("name", "Name *", values, errors) }}
+  {{ field("email", "Email *", values, errors, type="email") }}
+  {{ field("phone", "Phone", values, errors, hint="Digits, spaces and + - ( ) only") }}
+  {{ field("city", "City", values, errors) }}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-testid="save-button">Save</button>
+    <a href="/customers" class="btn btn-link" data-testid="cancel-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}

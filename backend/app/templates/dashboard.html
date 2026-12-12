@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">Dashboard</h1>
+<div class="tiles">
+  <a class="tile" href="/customers" data-testid="tile-customers">
+    <span class="tile-value" data-testid="count-customers">{{ counts.customers }}</span>
+    <span class="tile-label">Customers</span>
+  </a>
+  <a class="tile" href="/vehicles" data-testid="tile-vehicles">
+    <span class="tile-value" data-testid="count-vehicles">{{ counts.vehicles }}</span>
+    <span class="tile-label">Vehicles</span>
+  </a>
+  <a class="tile" href="/quotes?status=Open" data-testid="tile-open-quotes">
+    <span class="tile-value" data-testid="count-open-quotes">{{ counts.open_quotes }}</span>
+    <span class="tile-label">Open quotes</span>
+  </a>
+  <a class="tile" href="/contracts?status=Active" data-testid="tile-active-contracts">
+    <span class="tile-value" data-testid="count-active-contracts">{{ counts.active_contracts }}</span>
+    <span class="tile-label">Active contracts</span>
+  </a>
+</div>
+{% if is_admin %}
+<p><a class="btn btn-primary" href="/quotes/new" data-testid="new-quote-button">New quote</a></p>
+{% endif %}
+{% endblock %}

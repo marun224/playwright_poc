@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Quote {{ quote.number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 data-testid="page-title">Quote <span data-testid="quote-number">{{ quote.number }}</span></h1>
+  {{ status_badge(quote.status) }}
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Customer</dt><dd data-testid="quote-customer">{{ quote.customer.name }}</dd>
+    <dt>Vehicle</dt><dd data-testid="quote-vehicle">{{ quote.vehicle.label }}</dd>
+    <dt>Vehicle price</dt><dd data-testid="quote-price">{{ quote.price | money }}</dd>
+    <dt>Term</dt><dd data-testid="quote-term">{{ quote.term_months }} months</dd>
+    <dt>Km per year</dt><dd data-testid="quote-km">{{ quote.km_per_year | km }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Calculation</h2>
+  <dl class="details">
+    <dt>Residual value ({{ breakdown.rv_percent }}%)</dt><dd data-testid="quote-residual">{{ breakdown.residual_value | money }}</dd>
+    <dt>Depreciation</dt><dd data-testid="quote-depreciation">{{ breakdown.depreciation | money }}</dd>
+    <dt>Interest</dt><dd data-testid="quote-interest">{{ breakdown.interest | money }}</dd>
+    <dt>Service</dt><dd data-testid="quote-service">{{ breakdown.service | money }}</dd>
+    <dt class="total">Monthly rental (excl. VAT)</dt><dd class="total" data-testid="quote-monthly">{{ quote.monthly_rental | money }}</dd>
+  </dl>
+</section>
+
+<div class="form-actions">
+  {% if contract %}
+  <a href="/contracts/{{ contract.id }}" class="btn" data-testid="view-contract-link">View contract {{ contract.number }}</a>
+  {% elif is_admin and quote.status == "Open" %}
+  <form method="post" action="/quotes/{{ quote.id }}/convert" class="inline">
+    <button type="submit" class="btn btn-primary" data-testid="convert-button">Convert to contract</button>
+  </form>
+  {% endif %}
+  <a href="/quotes" class="btn btn-link" data-testid="back-link">Back to quotes</a>
+</div>
+{% endblock %}

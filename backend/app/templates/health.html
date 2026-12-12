@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Health{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">System health</h1>
+<table class="table">
+  <tr><th>Application</th><td data-testid="health-app">OK</td></tr>
+  <tr><th>Database</th><td data-testid="health-db">{{ "OK" if db_ok else "ERROR" }}</td></tr>
+</table>
+{% endblock %}

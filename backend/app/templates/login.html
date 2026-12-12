@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1 data-testid="page-title">Log in</h1>
+  {% if login_error %}
+  <div class="flash flash-error" role="alert" data-testid="login-error">{{ login_error }}</div>
+  {% endif %}
+  <form method="post" action="/login" data-testid="login-form" novalidate>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field{% if errors and errors.username %} has-error{% endif %}">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" value="{{ username }}" data-testid="username-input">
+      {{ error("username", errors or {}) }}
+    </div>
+    <div class="field{% if errors and errors.password %} has-error{% endif %}">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password-input">
+      {{ error("password", errors or {}) }}
+    </div>
+    <button type="submit" class="btn btn-primary" data-testid="login-button">Log in</button>
+  </form>
+  <p class="hint">Demo users: <code>admin / admin123</code> (full access), <code>viewer / viewer123</code> (read-only)</p>
+</section>
+{% endblock %}

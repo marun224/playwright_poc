@@ -1,0 +1,38 @@
+{# Form helpers. Test ids: <name>-input and <name>-error #}
+
+{% macro field(name, label, values, errors, type="text", hint="") -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}"
+         value="{{ values.get(name, '') if values.get(name) is not none else '' }}"
+         data-testid="{{ name | replace('_', '-') }}-input"
+         {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {{ error(name, errors) }}
+</div>
+{%- endmacro %}
+
+{% macro select(name, label, options, values, errors, placeholder="") -%}
+{# options: list of (value, text) #}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" data-testid="{{ name | replace('_', '-') }}-select"
+          {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+    {% if placeholder %}<option value="">{{ placeholder }}</option>{% endif %}
+    {% for value, text in options %}
+    <option value="{{ value }}" {% if values.get(name)|string == value|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {{ error(name, errors) }}
+</div>
+{%- endmacro %}
+
+{% macro error(name, errors) -%}
+{% if errors.get(name) %}
+<p class="error-text" id="{{ name }}-error" data-testid="{{ name | replace('_', '-') }}-error">{{ errors[name] }}</p>
+{% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge badge-{{ status | lower }}" data-testid="status-badge">{{ status }}</span>
+{%- endmacro %}

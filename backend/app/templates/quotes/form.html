@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, error %}
+{% block title %}New quote{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">New quote</h1>
+{% if errors %}
+<div class="flash flash-error" role="alert" data-testid="form-error-summary">Please correct the errors below.</div>
+{% endif %}
+<div class="quote-layout">
+  <form method="post" action="/quotes/new" class="card form" data-testid="quote-form" novalidate>
+    <div class="field{% if errors.customer_id %} has-error{% endif %}">
+      <label for="customer_id">Customer *</label>
+      <select id="customer_id" name="customer_id" data-testid="customer-select">
+        <option value="">Select a customer</option>
+        {% for c in customers %}
+        <option value="{{ c.id }}" {% if values.get('customer_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      {{ error("customer_id", errors) }}
+    </div>
+    <div class="field{% if errors.vehicle_id %} has-error{% endif %}">
+      <label for="vehicle_id">Vehicle *</label>
+      <select id="vehicle_id" name="vehicle_id" data-testid="vehicle-select" data-preview-input>
+        <option value="">Select a vehicle</option>
+        {% for v in vehicles %}
+        <option value="{{ v.id }}" data-price="{{ '%.2f' % v.price }}" {% if values.get('vehicle_id')|string == v.id|string %}selected{% endif %}>{{ v.label }} – {{ v.price | money }}</option>
+        {% endfor %}
+      </select>
+      {{ error("vehicle_id", errors) }}
+    </div>
+    <div class="field{% if errors.term_months %} has-error{% endif %}">
+      <label for="term_months">Term *</label>
+      <select id="term_months" name="term_months" data-testid="term-select" data-preview-input>
+        {% for t in terms %}
+        <option value="{{ t }}" {% if values.get('term_months', '36')|string == t|string %}selected{% endif %}>{{ t }} months</option>
+        {% endfor %}
+      </select>
+      {{ error("term_months", errors) }}
+    </div>
+    <div class="field{% if errors.km_per_year %} has-error{% endif %}">
+      <label for="km_per_year">Km per year *</label>
+      <input id="km_per_year" name="km_per_year" type="number" step="1000"
+             value="{{ values.get('km_per_year', '') }}" data-testid="km-input" data-preview-input>
+      <small class="hint">Between 5,000 and 60,000</small>
+      {{ error("km_per_year", errors) }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-testid="save-quote-button">Save quote</button>
+      <a href="/quotes" class="btn btn-link" data-testid="cancel-link">Cancel</a>
+    </div>
+  </form>
+
+  <aside class="card preview" data-testid="preview-panel" aria-live="polite">
+    <h2>Monthly rental</h2>
+    <p class="hint" data-testid="preview-placeholder">Select a vehicle to see the monthly rental.</p>
+    <p class="hint" data-testid="preview-loading" hidden>Calculating…</p>
+    <p class="error-text" data-testid="preview-error" hidden></p>
+    <dl data-testid="preview-result" hidden>
+      <dt>Residual value</dt><dd><span data-testid="preview-residual"></span> (<span data-testid="preview-rv"></span>%)</dd>
+      <dt>Depreciation</dt><dd data-testid="preview-depreciation"></dd>
+      <dt>Interest</dt><dd data-testid="preview-interest"></dd>
+      <dt>Service</dt><dd data-testid="preview-service"></dd>
+      <dt class="total">Monthly rental (excl. VAT)</dt><dd class="total" data-testid="preview-monthly"></dd>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

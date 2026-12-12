@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}Import vehicles{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">Import vehicles</h1>
+<section class="card">
+  <p>Upload a UTF-8 CSV file with this header row:</p>
+  <pre data-testid="csv-format">make,model,year,fuel_type,price</pre>
+  <p class="hint">Fuel type: Petrol, Diesel, Hybrid or Electric. Valid rows are imported; invalid rows are reported.</p>
+  <form method="post" enctype="multipart/form-data" data-testid="import-form" novalidate>
+    <div class="field{% if errors.file %} has-error{% endif %}">
+      <label for="file">CSV file</label>
+      <input id="file" name="file" type="file" accept=".csv,text/csv" data-testid="file-input">
+      {{ error("file", errors) }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-testid="upload-button">Upload</button>
+      <a href="/vehicles" class="btn btn-link" data-testid="back-link">Back to vehicles</a>
+    </div>
+  </form>
+</section>
+
+{% if result %}
+<section class="card" data-testid="import-result">
+  <h2>Import result</h2>
+  <p data-testid="imported-count">{{ result.imported }} vehicle{{ "" if result.imported == 1 else "s" }} imported</p>
+  {% if result.errors %}
+  <p data-testid="import-error-count">{{ result.errors | length }} row{{ "" if result.errors | length == 1 else "s" }} skipped:</p>
+  <ul data-testid="import-errors">
+    {% for e in result.errors %}<li data-testid="import-error">{{ e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 data-testid="page-title">Vehicles</h1>
+  <div class="btn-group">
+    <a class="btn" href="/vehicles/export.csv" data-testid="export-csv-button">Export CSV</a>
+    {% if is_admin %}
+    <a class="btn" href="/vehicles/import" data-testid="import-csv-button">Import CSV</a>
+    <a class="btn btn-primary" href="/vehicles/new" data-testid="new-vehicle-button">New vehicle</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" action="/vehicles" class="toolbar" data-testid="vehicle-filter-form">
+  <label for="fuel_type">Fuel type</label>
+  <select id="fuel_type" name="fuel_type" data-testid="fuel-filter" data-autosubmit>
+    <option value="">All</option>
+    {% for f in fuel_types %}
+    <option value="{{ f }}" {% if f == fuel_type %}selected{% endif %}>{{ f }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn">Filter</button></noscript>
+</form>
+
+{% if vehicles %}
+<table class="table full" data-testid="vehicles-table">
+  <thead>
+    <tr><th>Make</th><th>Model</th><th>Year</th><th>Fuel</th><th class="num">Price</th>{% if is_admin %}<th class="actions">Actions</th>{% endif %}</tr>
+  </thead>
+  <tbody>
+    {% for v in vehicles %}
+    <tr data-testid="vehicle-row" data-id="{{ v.id }}">
+      <td data-testid="vehicle-make">{{ v.make }}</td>
+      <td data-testid="vehicle-model">{{ v.model }}</td>
+      <td data-testid="vehicle-year">{{ v.year }}</td>
+      <td data-testid="vehicle-fuel">{{ v.fuel_type }}</td>
+      <td class="num" data-testid="vehicle-price">{{ v.price | money }}</td>
+      {% if is_admin %}
+      <td class="actions">
+        <a href="/vehicles/{{ v.id }}/edit" class="btn btn-small" data-testid="edit-vehicle-button">Edit</a>
+        <form method="post" action="/vehicles/{{ v.id }}/delete" class="inline"
+              data-confirm="Delete vehicle {{ v.label }}?">
+          <button type="submit" class="btn btn-small btn-danger" data-testid="delete-vehicle-button">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="hint" data-testid="vehicles-count">{{ vehicles | length }} vehicle{{ "" if vehicles | length == 1 else "s" }}</p>
+{% else %}
+<p class="empty" data-testid="vehicles-empty">No vehicles found.</p>
+{% endif %}
+{% endblock %}

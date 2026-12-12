@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, error %}
+{% block title %}Contract {{ contract.number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 data-testid="page-title">Contract <span data-testid="contract-number">{{ contract.number }}</span></h1>
+  {{ status_badge(contract.status) }}
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Customer</dt><dd data-testid="contract-customer">{{ contract.customer.name }}</dd>
+    <dt>Vehicle</dt><dd data-testid="contract-vehicle">{{ contract.vehicle.label }}</dd>
+    <dt>Quote</dt><dd><a href="/quotes/{{ contract.quote_id }}" data-testid="contract-quote-link">{{ contract.quote.number }}</a></dd>
+    <dt>Term</dt><dd data-testid="contract-term">{{ contract.term_months }} months</dd>
+    <dt>Km per year</dt><dd data-testid="contract-km">{{ contract.km_per_year | km }}</dd>
+    <dt>Start date</dt><dd data-testid="contract-start">{{ contract.start_date.isoformat() }}</dd>
+    <dt>End date</dt><dd data-testid="contract-end">{{ contract.end_date.isoformat() }}</dd>
+    <dt class="total">Monthly rental (excl. VAT)</dt><dd class="total" data-testid="contract-monthly">{{ contract.monthly_rental | money }}</dd>
+    {% if contract.status == "Terminated" %}
+    <dt>Terminated on</dt><dd data-testid="contract-terminated-on">{{ contract.terminated_on.isoformat() }}</dd>
+    <dt>Reason</dt><dd data-testid="contract-termination-reason">{{ contract.termination_reason }}</dd>
+    {% endif %}
+  </dl>
+</section>
+
+<div class="form-actions">
+  {% if is_admin and contract.status == "Active" %}
+  <button type="button" class="btn btn-danger" data-testid="terminate-button" data-open-dialog="terminate-dialog">Terminate contract</button>
+  {% endif %}
+  <a href="/contracts" class="btn btn-link" data-testid="back-link">Back to contracts</a>
+</div>
+
+{% if is_admin and contract.status == "Active" %}
+<dialog id="terminate-dialog" class="modal" data-testid="terminate-dialog" {% if open_modal %}data-open-on-load{% endif %}
+        aria-labelledby="terminate-title">
+  <form method="post" action="/contracts/{{ contract.id }}/terminate" novalidate>
+    <h2 id="terminate-title">Terminate contract {{ contract.number }}?</h2>
+    <p>This cannot be undone.</p>
+    <div class="field{% if errors.reason %} has-error{% endif %}">
+      <label for="reason">Reason *</label>
+      <textarea id="reason" name="reason" rows="3" data-testid="reason-input"></textarea>
+      {{ error("reason", errors) }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger" data-testid="confirm-terminate-button">Terminate</button>
+      <button type="button" class="btn btn-link" data-close-dialog data-testid="cancel-terminate-button">Cancel</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

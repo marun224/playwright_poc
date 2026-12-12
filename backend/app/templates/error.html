@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1 data-testid="page-title">{{ title }}</h1>
+  <p data-testid="error-message">{{ message }}</p>
+  <p class="hint" data-testid="error-status">Error {{ status }}</p>
+  <p><a href="/" data-testid="back-home-link">Back to dashboard</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select %}
+{% set heading = "Edit vehicle" if vehicle else "New vehicle" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1 data-testid="page-title">{{ heading }}</h1>
+{% if errors %}
+<div class="flash flash-error" role="alert" data-testid="form-error-summary">Please correct the errors below.</div>
+{% endif %}
+<form method="post" class="card form" data-testid="vehicle-form" novalidate>
+  {{ field("make", "Make *", values, errors) }}
+  {{ field("model", "Model *", values, errors) }}
+  {{ field("year", "Year *", values, errors, type="number") }}
+  {% set fuel_options = [] %}{% for f in fuel_types %}{% set _ = fuel_options.append((f, f)) %}{% endfor %}
+  {{ select("fuel_type", "Fuel type *", fuel_options, values, errors, placeholder="Select fuel type") }}
+  {{ field("price", "List price (EUR, excl. VAT) *", values, errors, hint="e.g. 30000 or 30000.50") }}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-testid="save-button">Save</button>
+    <a href="/vehicles" class="btn btn-link" data-testid="cancel-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}
